@@ -1504,3 +1504,65 @@ section .garden-marquee-outer {
     padding: 60px 24px;
   }
 }
+
+
+/* Mobile layout fixes: keep all sections within the visual viewport. */
+@media (max-width: 768px) {
+  .catering-what-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .catering-what-inner .catering-what-polaroid,
+  .catering-what-inner .catering-what-polaroid + .catering-what-polaroid {
+    width: min(100%, 360px);
+    max-width: 100%;
+    margin: 0 auto;
+    flex: none;
+  }
+
+  .catering-what-inner .catering-what-text {
+    min-width: 0;
+  }
+
+  .btn-whatsapp {
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 14px 20px;
+  }
+}
+
+@media (max-width: 380px) {
+  nav,
+  nav.scrolled {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  section,
+  .story-section,
+  .cta-section,
+  .instagram-strip {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .mobile-nav a {
+    font-size: clamp(1.8rem, 9vw, 2.5rem);
+  }
+
+  .about-polaroid-grid {
+    gap: 8px;
+  }
+
+  .about-polaroid-grid .polaroid {
+    padding: 8px 8px 24px;
+  }
+
+  .travel-section .section-inner {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
