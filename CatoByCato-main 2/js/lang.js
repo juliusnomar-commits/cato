@@ -1,61 +1,61 @@
-// ---- lang.js — loads translations from Decap CMS JSON files ----
-
-let currentLang = 'nl';
+// ---- Language switching and page translations ----
+let currentLang = (() => {
+  try {
+    return localStorage.getItem('catobycato-lang') === 'en' ? 'en' : 'nl';
+  } catch {
+    return 'nl';
+  }
+})();
 let translations = { nl: {}, en: {} };
 
-async function loadTranslations() {
+function saveLanguage(lang) {
   try {
-    const [nlRes, enRes] = await Promise.all([
-      fetch('content/nl.json'),
-      fetch('content/en.json')
-    ]);
-    if (nlRes.ok) translations.nl = await nlRes.json();
-    if (enRes.ok) translations.en = await enRes.json();
-  } catch (e) {
-    console.warn('Could not load translations from CMS, using fallback.');
-  }
-  try {
-    const page = location.pathname.split('/').pop().replace('.html', '') || 'home';
-    const key = page === 'index' ? 'home' : page;
-    const response = await fetch(`https://tz-digital-client-portal.vercel.app/api/live/cato/${key}`, { cache: 'no-store' });
-    if (response.ok) {
-      const live = await response.json();
-      Object.assign(translations.nl, live.changes || {});
-    }
-  } catch (e) {
-    console.warn('Live copy is temporarily unavailable.');
+    localStorage.setItem('catobycato-lang', lang);
+  } catch {
+    // The language still works for this page if storage is unavailable.
   }
 }
 
 function applyTranslations(lang) {
-  currentLang = lang;
-  const t = translations[lang] || {};
+  currentLang = lang === 'en' ? 'en' : 'nl';
+  const t = translations[currentLang] || {};
+  document.documentElement.lang = currentLang;
 
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
-    if (t[key]) el.textContent = t[key];
+    if (Object.prototype.hasOwnProperty.call(t, key)) el.textContent = t[key];
   });
 
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
     const key = el.getAttribute('data-i18n-placeholder');
-    if (t[key]) el.setAttribute('placeholder', t[key]);
+    if (Object.prototype.hasOwnProperty.call(t, key)) el.setAttribute('placeholder', t[key]);
   });
 
   document.querySelectorAll('.lang-toggle').forEach(btn => {
-    btn.textContent = lang === 'nl' ? 'EN' : 'NL';
+    const nextLang = currentLang === 'nl' ? 'en' : 'nl';
+    btn.textContent = nextLang.toUpperCase();
+    btn.setAttribute('aria-label', nextLang === 'en' ? 'Switch language to English' : 'Switch language to Dutch');
+    btn.setAttribute('aria-pressed', String(currentLang === 'en'));
   });
 
-  localStorage.setItem('catobycato-lang', lang);
+  saveLanguage(currentLang);
 }
 
-document.addEventListener('DOMContentLoaded', async () => {
-  await loadTranslations();
-  const saved = localStorage.getItem('catobycato-lang') || 'nl';
-  applyTranslations(saved);
+async function loadTranslations() {
+  const [nlResult, enResult] = await Promise.allSettled([
+    fetch('content/nl.json').then(response => response.ok ? response.json() : {}),
+    fetch('content/en.json').then(response => response.ok ? response.json() : {})
+  ]);
+  if (nlResult.status === 'fulfilled') translations.nl = nlResult.value;
+  if (enResult.status === 'fulfilled') translations.en = enResult.value;
+  applyTranslations(currentLang);
+}
 
-  document.querySelectorAll('.lang-toggle').forEach(btn => {
-    btn.addEventListener('click', () => {
-      applyTranslations(currentLang === 'nl' ? 'en' : 'nl');
-    });
-  });
+// Bind immediately so switching works even while translations are loading.
+document.addEventListener('click', event => {
+  const button = event.target.closest('.lang-toggle');
+  if (!button) return;
+  applyTranslations(currentLang === 'nl' ? 'en' : 'nl');
 });
+
+document.addEventListener('DOMContentLoaded', loadTranslations);
