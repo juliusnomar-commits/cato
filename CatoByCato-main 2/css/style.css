@@ -1566,3 +1566,30 @@ section .garden-marquee-outer {
     padding-right: 16px;
   }
 }
+
+
+/* Prevent narrow-screen overflow in the homepage marquee and garden gallery. */
+@media (max-width: 768px) {
+  section .garden-teaser-marquee {
+    width: calc(100% + 48px);
+    margin-left: -24px;
+    margin-right: -24px;
+  }
+
+  .gallery-row .polaroid {
+    min-width: 0;
+  }
+
+  .gallery-row .polaroid img,
+  .gallery-row .polaroid-placeholder {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  section .garden-teaser-marquee {
+    width: calc(100% + 32px);
+    margin-left: -16px;
+    margin-right: -16px;
+  }
+}
